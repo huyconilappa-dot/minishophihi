@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng Nhập / Đăng Ký</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+    <link rel="stylesheet" href="dnhap.css" />
+  </head>
+  <body>
+    <div class="login-container">
+      <!-- FORM ĐĂNG NHẬP -->
+      <form class="login-box" id="loginForm" onsubmit="return handleLogin()">
+        <h2 class="title">Đăng Nhập</h2>
+
+        <div class="input-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input
+            type="email"
+            id="loginEmail"
+            placeholder="Nhập email"
+            required
+          />
+          <small id="loginEmailError" class="error"></small>
+        </div>
+
+        <div class="input-group">
+          <label><i class="fas fa-lock"></i> Mật khẩu</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Nhập mật khẩu"
+              required
+            />
+            <i
+              class="fas fa-eye toggle-password"
+              onclick="togglePassword('loginPassword', this)"
+            ></i>
+          </div>
+          <small id="loginPassError" class="error"></small>
+        </div>
+
+        <button type="submit" class="btn-login">Đăng Nhập</button>
+        <div class="links">
+          <a onclick="switchToRegister()">Chưa có tài khoản? Đăng ký</a>
+        </div>
+      </form>
+
+      <!-- FORM ĐĂNG KÝ -->
+      <form
+        class="login-box hidden"
+        id="registerForm"
+        onsubmit="return handleRegister()"
+      >
+        <h2 class="title">Đăng Ký</h2>
+
+        <div class="input-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" id="regEmail" placeholder="Nhập email" required />
+          <small id="regEmailError" class="error"></small>
+        </div>
+
+        <div class="input-group">
+          <label><i class="fas fa-lock"></i> Mật khẩu</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="regPassword"
+              placeholder="Tạo mật khẩu"
+              required
+            />
+            <i
+              class="fas fa-eye toggle-password"
+              onclick="togglePassword('regPassword', this)"
+            ></i>
+          </div>
+          <small id="regPassError" class="error"></small>
+        </div>
+
+        <button type="submit" class="btn-login">Đăng Ký</button>
+        <div class="links">
+          <a onclick="switchToLogin()">Đã có tài khoản? Đăng nhập</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- JS -->
+    <script>
+      // Hiện/ẩn mật khẩu
+      function togglePassword(id, icon) {
+        const input = document.getElementById(id);
+        if (input.type === "password") {
+          input.type = "text";
+          icon.classList.add("fa-eye-slash");
+          icon.classList.remove("fa-eye");
+        } else {
+          input.type = "password";
+          icon.classList.add("fa-eye");
+          icon.classList.remove("fa-eye-slash");
+        }
+      }
+
+      // Chuyển form
+      function switchToRegister() {
+        document.getElementById("loginForm").classList.add("hidden");
+        document.getElementById("registerForm").classList.remove("hidden");
+      }
+
+      function switchToLogin() {
+        document.getElementById("registerForm").classList.add("hidden");
+        document.getElementById("loginForm").classList.remove("hidden");
+      }
+
+      // Xử lý đăng ký
+      function handleRegister() {
+        const email = document.getElementById("regEmail").value.trim();
+        const password = document.getElementById("regPassword").value.trim();
+
+        const emailError = document.getElementById("regEmailError");
+        const passError = document.getElementById("regPassError");
+        emailError.textContent = "";
+        passError.textContent = "";
+
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!regex.test(email)) {
+          emailError.textContent = "Email không hợp lệ!";
+          return false;
+        }
+
+        if (password.length < 6) {
+          passError.textContent = "Mật khẩu phải ≥ 6 ký tự!";
+          return false;
+        }
+
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+        if (users.some((u) => u.email === email)) {
+          emailError.textContent = "Email đã được đăng ký!";
+          return false;
+        }
+
+        users.push({ email, password });
+        localStorage.setItem("users", JSON.stringify(users));
+
+        alert("Đăng ký thành công! Hãy đăng nhập.");
+        document.getElementById("regEmail").value = "";
+        document.getElementById("regPassword").value = "";
+        switchToLogin();
+        return false;
+      }
+
+      // Xử lý đăng nhập
+      function handleLogin() {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value.trim();
+
+        const emailError = document.getElementById("loginEmailError");
+        const passError = document.getElementById("loginPassError");
+        emailError.textContent = "";
+        passError.textContent = "";
+
+        const users = JSON.parse(localStorage.getItem("users")) || [];
+        if (users.length === 0) {
+          alert("Chưa có tài khoản nào. Hãy đăng ký!");
+          switchToRegister();
+          return false;
+        }
+
+        const user = users.find((u) => u.email === email);
+        if (!user) {
+          emailError.textContent = "Email chưa được đăng ký!";
+          return false;
+        }
+
+        if (user.password !== password) {
+          passError.textContent = "Sai mật khẩu!";
+          return false;
+        }
+
+        // Lưu user đang đăng nhập
+        localStorage.setItem("matmat_user", JSON.stringify(user));
+
+        alert("Đăng nhập thành công!");
+        window.location.href = "btl.html"; // Trang sản phẩm
+        return false;
+      }
+    </script>
+  </body>
+</html>
